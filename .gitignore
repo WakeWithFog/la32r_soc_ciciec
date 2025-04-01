@@ -1,3 +1,5 @@
 /doc/*
 /fpga/*
 /sdk/*
+/.vscode/*
+*.h
