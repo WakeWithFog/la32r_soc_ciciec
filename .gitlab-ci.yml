@@ -9,7 +9,7 @@ build-job:
     - ls -Rlh
   artifacts:
     paths:
-      - /builds/ciciec-034/la32r_soc_ciciec/fpga/out/Loongson_Soc.bit
+      - /builds/ciciec-034/la32r_soc_ciciec/fpga/project/Loongson_Soc.runs/impl_1/soc_top.bit
     expire_in: 1 day
 
 deploy-prod:
