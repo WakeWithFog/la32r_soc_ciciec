@@ -10,7 +10,7 @@ build-job:
     - find ./ -name "*.bit"
   artifacts:
     paths:
-      - ./fpga/project/Loongson_Soc.runs/impl_1/soc_top.bit
+      - ./fpga/out/Loongson_Soc.bit
     expire_in: 1 day
 
 deploy-prod:
