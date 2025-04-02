@@ -6,7 +6,7 @@
 # write_debug_probes -force soc_top.ltx
 # write_bitstream -force -bin_file soc_top.bit
 
-SET PROJECT NAME
+# SET PROJECT NAME
 set  project_name Loongson_Soc
 set  project_path ./project
 set project_part xc7a200tfbg676-1
