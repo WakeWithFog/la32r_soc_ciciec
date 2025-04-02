@@ -1,5 +1,5 @@
-/doc/*
 /fpga/*
-/sdk/*
 /.vscode/*
 *.h
+!/fpga/create_project.tcl
+!/fpga/constraints
