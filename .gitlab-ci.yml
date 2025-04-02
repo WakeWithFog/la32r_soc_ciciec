@@ -7,9 +7,10 @@ build-job:
     - vivado -mode tcl -source create_project.tcl -source compile.tcl
     - ls 
     - ls out
-  path:
-    - /builds/ciciec-034/la32r_soc_ciciec/fpga/out/Loongson_Soc.bit
-  expire_in: 1 day
+  artifacts:
+    paths:
+      - /builds/ciciec-034/la32r_soc_ciciec/fpga/out/Loongson_Soc.bit
+    expire_in: 1 day
 
 deploy-prod:
   stage: deploy
