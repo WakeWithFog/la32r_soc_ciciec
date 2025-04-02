@@ -4,7 +4,8 @@ build-job:
     - echo "Hello, $GITLAB_USER_LOGIN!"
     - export PATH=/opt/Xilinx/Vivado/2019.2/bin:$PATH
     - cd /builds/ciciec-034/la32r_soc_ciciec/fpga
-    - vivado -mode tcl -source create_project.tcl -source compile.tcl
+    - nproc
+    - lscpu | grep '^CPU(s):'
     - ls 
     - ls -Rlh
   artifacts:
