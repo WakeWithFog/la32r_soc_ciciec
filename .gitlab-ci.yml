@@ -6,7 +6,7 @@ build-job:
     - cd /builds/ciciec-034/la32r_soc_ciciec/fpga
     - vivado -mode tcl -source create_project.tcl -source compile.tcl
     - ls 
-    - ls out
+    - ls -Rlh
   artifacts:
     paths:
       - /builds/ciciec-034/la32r_soc_ciciec/fpga/out/Loongson_Soc.bit
