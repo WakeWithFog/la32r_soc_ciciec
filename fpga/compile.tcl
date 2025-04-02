@@ -27,8 +27,8 @@ open_run impl_1
 write_bitstream -force "$outputDir/${project_name}.bit"
 
 # 8. 生成资源利用率报告
-report_utilization -hierarchical -file "$outputDir/utilization.rpt"
+# report_utilization -hierarchical -file "$outputDir/utilization.rpt"
 
-# 9. 生成时序报告
-report_timing_summary -delay_type max -max_paths 10 -input_pins -file "$outputDir/timing_summary.rpt"
-report_timing -from [get_clocks] -to [get_clocks] -file "$outputDir/timing_details.rpt"
+# # 9. 生成时序报告
+# report_timing_summary -delay_type max -max_paths 10 -input_pins -file "$outputDir/timing_summary.rpt"
+# report_timing -from [get_clocks] -to [get_clocks] -file "$outputDir/timing_details.rpt"
