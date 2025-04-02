@@ -4,15 +4,13 @@ build-job:
     - echo "Hello, $GITLAB_USER_LOGIN!"
     - export PATH=/opt/Xilinx/Vivado/2019.2/bin:$PATH
     - cd /builds/ciciec-034/la32r_soc_ciciec/fpga
-    - vivado -mode tcl -source create_project.tcl
+    - vivado -mode tcl -source create_project.tcl -source compile.tcl
 
 
 test-job1:
   stage: test
   script:
     - echo "This job tests something"
-    - pwd
-    - vivado -mode tcl -source compile.tcl
 
 test-job2:
   stage: test
