@@ -11,6 +11,8 @@ test-job1:
   stage: test
   script:
     - echo "This job tests something"
+    - pwd
+    - vivado -mode tcl -source compile.tcl
 
 test-job2:
   stage: test
