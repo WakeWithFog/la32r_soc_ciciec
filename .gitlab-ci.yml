@@ -4,9 +4,10 @@ build-job:
     - echo "Hello, $GITLAB_USER_LOGIN!"
     - export PATH=/opt/Xilinx/Vivado/2019.2/bin:$PATH
     - cd /builds/ciciec-034/la32r_soc_ciciec/fpga
-    - find ./ -name "*.tcl"
+    - vivado -mode tcl -source create_project.tcl -source compile.tcl
     - ls 
     - ls -Rlh
+    - find ./ -name "*.bit"
   artifacts:
     paths:
       - ./fpga/project/Loongson_Soc.runs/impl_1/soc_top.bit
