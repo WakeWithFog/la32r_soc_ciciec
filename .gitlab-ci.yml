@@ -1,17 +1,18 @@
-build-job:
-  stage: build
-  script:
-    - echo "Hello, $GITLAB_USER_LOGIN!"
-    - export PATH=/opt/Xilinx/Vivado/2019.2/bin:$PATH
-    - cd /builds/ciciec-034/la32r_soc_ciciec/fpga
-    - vivado -mode tcl -source create_project.tcl -source compile.tcl
-    - ls 
-    - ls -Rlh
-    - find ./ -name "*.bit"
-  artifacts:
-    paths:
-      - ./fpga/out/Loongson_Soc.bit
-    expire_in: 1 day
+# 个人编写
+# build-job:
+#   stage: build
+#   script:
+#     - echo "Hello, $GITLAB_USER_LOGIN!"
+#     - export PATH=/opt/Xilinx/Vivado/2019.2/bin:$PATH
+#     - cd /builds/ciciec-034/la32r_soc_ciciec/fpga
+#     - vivado -mode tcl -source create_project.tcl -source compile.tcl
+#     - ls 
+#     - ls -Rlh
+#     - find ./ -name "*.bit"
+#   artifacts:
+#     paths:
+#       - ./fpga/out/Loongson_Soc.bit
+#     expire_in: 1 day
 
 # deploy-prod:
 #   stage: deploy
@@ -19,3 +20,17 @@ build-job:
 #     - echo "This job deploys something from the $CI_COMMIT_BRANCH branch."
 #     - echo "Congratulations, $GITLAB_USER_LOGIN."
 #   environment: production
+
+# 官方示例
+build-job:
+  stage: build
+  script:
+    - source /opt/Xilinx/Vivado/2019.2/settings64.sh
+    - cd ./fpga
+    - vivado -mode batch -source ./create_project.tcl
+    - vivado -mode batch -source ../.ci-scripts/bits.tcl project/Loongson_Soc.xpr
+
+  artifacts:
+      paths:
+        - "fpga/project/Loongson_Soc.runs/impl_1/*.bit"
+        - "fpga/project/Loongson_Soc.runs/*/runme.log"
