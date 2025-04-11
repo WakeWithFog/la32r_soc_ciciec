@@ -88,6 +88,7 @@ wire cpu_clk;
 wire cpu_resetn;
 wire sys_clk;
 wire sys_resetn;
+wire clk40M;
 
 generate if(SIMULATION) begin: sim_clk
     //simulation clk.
@@ -114,6 +115,7 @@ else begin: pll_clk
     clk_pll u_clk_pll(
         .cpu_clk    (cpu_clk),
         .sys_clk    (sys_clk),
+        .vga_clk    (clk40M),
         .resetn     (~reset),
         .locked     (pll_locked),
         .clk_in1    (clk)
@@ -894,6 +896,26 @@ confreg #(.SIMULATION(SIMULATION)) u_confreg(
     .switch      (dip_sw      ),
     .touch_btn   (touch_btn   ),
     .confreg_int (            )
+);
+
+// output declaration of module dvi_top
+wire [7:0] VGA_RGB;
+wire VGA_HS;
+wire VGA_VS;
+wire VGA_BLK;
+wire VGA_CLK;
+
+dvi_top #(
+    .DISP_WIDTH  	(800  ),
+    .DISP_HEIGHT 	(600  ))
+u_dvi_top(
+    .Clk     	(clk40M      ),
+    .Rst_n   	(sys_resetn    ),
+    .VGA_RGB 	({video_red,video_green,video_blue}  ),
+    .VGA_HS  	(video_hsync   ),
+    .VGA_VS  	(video_vsync   ),
+    .VGA_BLK 	(video_de  ),
+    .VGA_CLK 	(video_clk  )
 );
 
 
