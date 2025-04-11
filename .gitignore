@@ -1,5 +1,5 @@
 /fpga/*
 /.vscode/*
-*.h
+./*.h
 !/fpga/*.tcl
 !/fpga/constraints
