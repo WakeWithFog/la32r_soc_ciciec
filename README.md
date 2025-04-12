@@ -5,11 +5,15 @@ cd ${path_to_la32_soc_ciciec}/fpga
 source ./create_project_2022_2.tcl # 2022.2版本直接用这个就行
 ```
 
-# 值得注意的更改
+# 添加的功能接口
+1. ip/dvi/*  
+
+# 注意以下更改，可能引发问题
 ## create_project_2022_2.tcl  
 加入新的文件夹`PLL_2022_2`  
 使用`PLL_2022_2`下的.xci文件，这相当于将两个版本的pll ip分开进行操作  
-## clk_pll.xci  
+
+## PLL_2022_2/clk_pll.xci  
 + 原有 `clk_pll.xci` 中路径定义存在潜在问题  
     ``` clk_pll.xci
     "SHAREDDIR": [ { "value": "../../../fpga/project/ipgen/clk_pll" } ]
@@ -29,4 +33,8 @@ source ./create_project_2022_2.tcl # 2022.2版本直接用这个就行
     ``` clk_pll.xci
     "SHAREDDIR": [ { "value": "./" } ]
     ```  
-    可以解决上述问题
+    可以解决上述问题  
+
+## PLL_2019_2/*  
+更改了clk_pll.xci产生的时钟  
+1. 添加输出 40MHz 的 vga_clk  
