@@ -2,7 +2,7 @@
 在vivado tcl控制器下使用命令  
 ```tcl
 cd ${path_to_la32_soc_ciciec}/fpga  
-source ./create_project_2022_2.tcl # 2022.2版本直接用这个就行
+source ./create_project.tcl # 2019.2版本
 ```
 
 # 添加的功能接口

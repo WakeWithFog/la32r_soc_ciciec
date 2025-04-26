@@ -93,13 +93,17 @@ wire clk40M;
 generate if(SIMULATION) begin: sim_clk
     //simulation clk.
     reg clk_sim;
+    reg clk_vga_sim;
     initial begin
         clk_sim = 1'b0;
+        clk_vga_sim = 1'b0;
     end
     always #15 clk_sim = ~clk_sim;
+    always #12 clk_vga_sim = ~clk_vga_sim;
 
     assign cpu_clk = clk_sim;
     assign sys_clk = clk;
+    assign clk40M = clk_vga_sim;
     rst_sync u_rst_sys(
         .clk(sys_clk),
         .rst_n_in(~reset),
