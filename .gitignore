@@ -3,5 +3,3 @@
 ./*.h
 !/fpga/*.tcl
 !/fpga/constraints
-/rtl/ip/PLL_2019_2/*
-!/rtl/ip/PLL_2019_2/clk_pll.xci

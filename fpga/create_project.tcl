@@ -11,7 +11,7 @@ create_project -force $project_name $project_path -part $project_part
 add_files -scan_for_includes ../rtl
 
 # Add IPs
-add_files -norecurse -scan_for_includes ../rtl/ip/PLL_2019_2/clk_pll.xci
+import_files -norecurse ../rtl/ip/PLL_2019_2/clk_pll.xci
 
 # Add simulation files
 add_files -fileset sim_1 ../sim/

@@ -38,3 +38,14 @@ source ./create_project.tcl # 2019.2版本
 ## PLL_2019_2/*  
 更改了clk_pll.xci产生的时钟  
 1. 添加输出 40MHz 的 vga_clk  
+
+## create_project.tcl
+将  
+```tcl
+add_files -norecurse -scan_for_includes ../rtl/ip/PLL_2019_2/clk_pll.xci
+```  
+改为  
+```tcl
+import_files -norecurse ../rtl/ip/PLL_2019_2/clk_pll.xci
+```  
+解决pll IP生成文件在/rtl/ip/PLL_2019_2文件夹下，创建工程时不会自动清理导致新工程综合错误
