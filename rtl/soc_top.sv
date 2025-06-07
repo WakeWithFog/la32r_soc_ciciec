@@ -33,6 +33,8 @@ THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 `include "config.h"
 
+`include "iopad.svh"
+
 module soc_top #(parameter SIMULATION=1'b0)
 (
     input           clk,                //50MHz 时钟输入
@@ -70,14 +72,16 @@ module soc_top #(parameter SIMULATION=1'b0)
     output          ext_ram_we_n,       //ExtRAM写使能，低有效
 
     //Flash存储器信号，参考 JS28F640 芯片手册
-    output [22:0]   flash_a,            //Flash地址，a0仅在8bit模式有效，16bit模式无意义
-    inout  [15:0]   flash_d,            //Flash数据
-    output          flash_rp_n,         //Flash复位信号，低有效
-    output          flash_vpen,         //Flash写保护信号，低电平时不能擦除、烧写
-    output          flash_ce_n,         //Flash片选信号，低有效
-    output          flash_oe_n,         //Flash读使能信号，低有效
-    output          flash_we_n,         //Flash写使能信号，低有效
-    output          flash_byte_n,       //Flash 8bit模式选择，低有效。在使用flash的16位模式时请设为1
+    // output [22:0]   flash_a,            //Flash地址，a0仅在8bit模式有效，16bit模式无意义
+    // inout  [15:0]   flash_d,            //Flash数据
+    // output          flash_rp_n,         //Flash复位信号，低有效
+    // output          flash_vpen,         //Flash写保护信号，低电平时不能擦除、烧写
+    // output          flash_ce_n,         //Flash片选信号，低有效
+    // output          flash_oe_n,         //Flash读使能信号，低有效
+    // output          flash_we_n,         //Flash写使能信号，低有效
+    // output          flash_byte_n,       //Flash 8bit模式选择，低有效。在使用flash的16位模式时请设为1
+
+    output          clk_o,              //XTALO
 
     //------uart-------
     inout           UART_RX,            //串口RX接收
@@ -89,6 +93,39 @@ wire cpu_resetn;
 wire sys_clk;
 wire sys_resetn;
 wire clk40M;
+
+wire clk_i;
+
+PX3W PAD_CLK_IN (.XIN(clk), .XOUT(clk_o), .XC(clk_i));  
+`IPADU_GEN_SIMPLE(reset)
+
+`OPAD_GEN_VEC_SIMPLE(video_red)
+`OPAD_GEN_VEC_SIMPLE(video_green)
+`OPAD_GEN_VEC_SIMPLE(video_blue)
+`OPAD_GEN_SIMPLE(video_hsync)
+`OPAD_GEN_SIMPLE(video_vsync)
+`OPAD_GEN_SIMPLE(video_clk)
+`OPAD_GEN_SIMPLE(video_de)
+
+`IPAD_GEN_VEC_SIMPLE(touch_btn)  
+`IPAD_GEN_VEC_SIMPLE(dip_sw)  
+`OPAD_GEN_VEC_SIMPLE(leds)  
+`OPAD_GEN_VEC_SIMPLE(dpy0)  
+`OPAD_GEN_VEC_SIMPLE(dpy1)  
+`IOPAD_GEN_VEC_SIMPLE(base_ram_data)  
+`OPAD_GEN_VEC_SIMPLE(base_ram_addr)  
+`OPAD_GEN_VEC_SIMPLE(base_ram_be_n)  
+`OPAD_GEN_SIMPLE(base_ram_ce_n)  
+`OPAD_GEN_SIMPLE(base_ram_oe_n)  
+`OPAD_GEN_SIMPLE(base_ram_we_n)  
+`IOPAD_GEN_VEC_SIMPLE(ext_ram_data)  
+`OPAD_GEN_VEC_SIMPLE(ext_ram_addr)  
+`OPAD_GEN_VEC_SIMPLE(ext_ram_be_n)  
+`OPAD_GEN_SIMPLE(ext_ram_ce_n)  
+`OPAD_GEN_SIMPLE(ext_ram_oe_n)  
+`OPAD_GEN_SIMPLE(ext_ram_we_n)  
+`IOPAD_GEN_SIMPLE(UART_RX)  
+`IOPAD_GEN_SIMPLE(UART_TX)
 
 generate if(SIMULATION) begin: sim_clk
     //simulation clk.
@@ -102,11 +139,11 @@ generate if(SIMULATION) begin: sim_clk
     always #12 clk_vga_sim = ~clk_vga_sim;
 
     assign cpu_clk = clk_sim;
-    assign sys_clk = clk;
+    assign sys_clk = clk_i;
     assign clk40M = clk_vga_sim;
     rst_sync u_rst_sys(
         .clk(sys_clk),
-        .rst_n_in(~reset),
+        .rst_n_in(~reset_i),
         .rst_n_out(sys_resetn)
     );
     rst_sync u_rst_cpu(
@@ -116,17 +153,20 @@ generate if(SIMULATION) begin: sim_clk
     );
 end
 else begin: pll_clk
-    clk_pll u_clk_pll(
-        .cpu_clk    (cpu_clk),
-        .sys_clk    (sys_clk),
-        .vga_clk    (clk40M),
-        .resetn     (~reset),
-        .locked     (pll_locked),
-        .clk_in1    (clk)
-    );
+    // clk_pll u_clk_pll(
+    //     .cpu_clk    (cpu_clk),
+    //     .sys_clk    (sys_clk),
+    //     .vga_clk    (clk40M),
+    //     .resetn     (~reset_i),
+    //     .locked     (pll_locked),
+    //     .clk_in1    (clk_i)
+    // );
+    assign cpu_clk = clk_i;  
+    assign sys_clk = clk_i;
+    assign clk40M  = clk_i;
     rst_sync u_rst_sys(
         .clk(sys_clk),
-        .rst_n_in(pll_locked),
+        .rst_n_in(~reset_i),
         .rst_n_out(sys_resetn)
     );
     rst_sync u_rst_cpu(
@@ -377,8 +417,8 @@ wire uart0_dsr_i ;
 wire uart0_dcd_i ;
 wire uart0_dtr_o ;
 wire uart0_ri_i  ;
-assign UART_RX = uart0_rxd_oe ? 1'bz : uart0_rxd_o ;
-assign UART_TX = uart0_txd_oe ? 1'bz : uart0_txd_o ;
+assign UART_RX = UART_RX_oe ? 1'bz : UART_RX_o ;
+assign UART_TX = UART_TX_oe ? 1'bz : UART_TX_o ;
 assign UART_RTS = uart0_rts_o ;
 assign UART_DTR = uart0_dtr_o ;
 assign uart0_txd_i = UART_TX;
@@ -768,19 +808,23 @@ axi_wrap_ram_sp_ext u_axi_wrap_ram_sp_ext(
     .axi_bvalid    (ram_bvalid    ),
     .axi_bready    (ram_bready    ),
 
-    .base_ram_data (base_ram_data ),
-    .base_ram_addr (base_ram_addr ),
-    .base_ram_be_n (base_ram_be_n ),
-    .base_ram_ce_n (base_ram_ce_n ),
-    .base_ram_oe_n (base_ram_oe_n ),
-    .base_ram_we_n (base_ram_we_n ),
+    .base_ram_addr ( base_ram_addr_o      ),
+    .base_ram_be_n ( base_ram_be_n_o      ),
+    .base_ram_ce_n ( base_ram_ce_n_o      ),
+    .base_ram_oe_n ( base_ram_oe_n_o      ),
+    .base_ram_we_n ( base_ram_we_n_o      ),
+    .ext_ram_addr  ( ext_ram_addr_o       ),
+    .ext_ram_be_n  ( ext_ram_be_n_o       ),
+    .ext_ram_ce_n  ( ext_ram_ce_n_o       ),
+    .ext_ram_oe_n  ( ext_ram_oe_n_o       ),
+    .ext_ram_we_n  ( ext_ram_we_n_o       ),
 
-    .ext_ram_data  (ext_ram_data  ),
-    .ext_ram_addr  (ext_ram_addr  ),
-    .ext_ram_be_n  (ext_ram_be_n  ),
-    .ext_ram_ce_n  (ext_ram_ce_n  ),
-    .ext_ram_oe_n  (ext_ram_oe_n  ),
-    .ext_ram_we_n  (ext_ram_we_n  )
+    .base_ram_data_i    ( base_ram_data_i      ),
+    .base_ram_data_o    ( base_ram_data_o      ),
+    .base_ram_data_oe   ( base_ram_data_oe     ),
+    .ext_ram_data_i     ( ext_ram_data_i       ),
+    .ext_ram_data_o     ( ext_ram_data_o       ),
+    .ext_ram_data_oe    ( ext_ram_data_oe      )
 );
 
 axi_uart_controller u_axi_uart_controller(
@@ -836,12 +880,12 @@ axi_uart_controller u_axi_uart_controller(
     .dma_req_o     (              ),
     .dma_ack_i     (1'b0          ),
 
-    .uart0_txd_i   (uart0_txd_i   ),
-    .uart0_txd_o   (uart0_txd_o   ),
-    .uart0_txd_oe  (uart0_txd_oe  ),
-    .uart0_rxd_i   (uart0_rxd_i   ),
-    .uart0_rxd_o   (uart0_rxd_o   ),
-    .uart0_rxd_oe  (uart0_rxd_oe  ),
+    .uart0_txd_i   (UART_TX_i   ),
+    .uart0_txd_o   (UART_TX_o   ),
+    .uart0_txd_oe  (UART_TX_oe  ),
+    .uart0_rxd_i   (UART_RX_i   ),
+    .uart0_rxd_o   (UART_RX_o   ),
+    .uart0_rxd_oe  (UART_RX_oe  ),
     .uart0_rts_o   (uart0_rts_o   ),
     .uart0_dtr_o   (uart0_dtr_o   ),
     .uart0_cts_i   (uart0_cts_i   ),
@@ -894,11 +938,11 @@ confreg #(.SIMULATION(SIMULATION)) u_confreg(
     .s_rvalid    (confreg_rvalid    ),
     .s_rready    (confreg_rready    ),
 
-    .led         (leds        ),
-    .dpy0        (dpy0        ),
-    .dpy1        (dpy1        ),
-    .switch      (dip_sw      ),
-    .touch_btn   (touch_btn   ),
+    .led         (leds_o        ),
+    .dpy0        (dpy0_o        ),
+    .dpy1        (dpy1_o        ),
+    .switch      (dip_sw_i      ),
+    .touch_btn   (touch_btn_i   ),
     .confreg_int (            )
 );
 
@@ -915,11 +959,11 @@ dvi_top #(
 u_dvi_top(
     .Clk     	(clk40M      ),
     .Rst_n   	(sys_resetn    ),
-    .VGA_RGB 	({video_red,video_green,video_blue}  ),
-    .VGA_HS  	(video_hsync   ),
-    .VGA_VS  	(video_vsync   ),
-    .VGA_BLK 	(video_de  ),
-    .VGA_CLK 	(video_clk  )
+    .VGA_RGB 	({video_red_o,video_green_o,video_blue_o}  ),
+    .VGA_HS  	(video_hsync_o   ),
+    .VGA_VS  	(video_vsync_o   ),
+    .VGA_BLK 	(video_de_o  ),
+    .VGA_CLK 	(video_clk_o  )
 );
 
 
