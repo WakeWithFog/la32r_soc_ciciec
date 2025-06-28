@@ -446,10 +446,12 @@ wire [ 4:0] debug0_wb_rf_wnum;
 wire [31:0] debug0_wb_rf_wdata;
 wire [31:0] debug0_wb_inst;
 
+wire confreg_int;
+
 core_top u_core_top(
     .aclk               (cpu_clk            ),
     .aresetn            (cpu_resetn         ),
-    .intrpt             (8'h0               ),
+    .intrpt             ({7'h0, confreg_int}),
     //read request
     .arid               (cpu_arid           ),
     .araddr             (cpu_araddr         ),
@@ -943,7 +945,7 @@ confreg #(.SIMULATION(SIMULATION)) u_confreg(
     .dpy1        (dpy1_o        ),
     .switch      (dip_sw_i      ),
     .touch_btn   (touch_btn_i   ),
-    .confreg_int (            )
+    .confreg_int (confreg_int   )
 );
 
 // output declaration of module dvi_top
