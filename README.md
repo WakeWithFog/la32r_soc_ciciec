@@ -64,3 +64,11 @@ add_files -norecurse -scan_for_includes ../rtl/ip/PLL_2019_2/clk_pll.xci
 import_files -norecurse ../rtl/ip/PLL_2019_2/clk_pll.xci
 ```  
 解决pll IP生成文件在/rtl/ip/PLL_2019_2文件夹下，创建工程时不会自动清理导致新工程综合错误
+
+## Bitstream
+soc_top.bit是之前完成的中断soc(无VGA)
+soc_top_1.bit 是无时序优化的soc, VGA外设地址为1f330000
+soc_top_good.bit 是时序优化后的soc, VGA外设地址为1f320000
+
+## 转换RGB332
+使用python文件, 将需要转换的图片放在该目录下, 生成FPGA用的rgb332_changed.bin和还原图片rgb332_retored.jpg, 使用时注意将python文件中的图片名字改为需要转换的图片名字

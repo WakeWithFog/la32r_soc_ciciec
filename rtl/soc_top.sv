@@ -92,7 +92,9 @@ wire cpu_clk;
 wire cpu_resetn;
 wire sys_clk;
 wire sys_resetn;
-wire clk40M;
+wire vga_clk;
+wire vga_resetn;
+
 
 wire clk_i;
 
@@ -136,11 +138,11 @@ generate if(SIMULATION) begin: sim_clk
         clk_vga_sim = 1'b0;
     end
     always #15 clk_sim = ~clk_sim;
-    always #12 clk_vga_sim = ~clk_vga_sim;
+    always #20 clk_vga_sim = ~clk_vga_sim;
 
     assign cpu_clk = clk_sim;
     assign sys_clk = clk_i;
-    assign clk40M = clk_vga_sim;
+    assign vga_clk = clk_vga_sim;
     rst_sync u_rst_sys(
         .clk(sys_clk),
         .rst_n_in(~reset_i),
@@ -150,20 +152,25 @@ generate if(SIMULATION) begin: sim_clk
         .clk(cpu_clk),
         .rst_n_in(sys_resetn),
         .rst_n_out(cpu_resetn)
+    );
+    rst_sync u_rst_vga(
+        .clk(vga_clk),
+        .rst_n_in(sys_resetn),
+        .rst_n_out(vga_resetn)
     );
 end
 else begin: pll_clk
-    // clk_pll u_clk_pll(
-    //     .cpu_clk    (cpu_clk),
-    //     .sys_clk    (sys_clk),
-    //     .vga_clk    (clk40M),
-    //     .resetn     (~reset_i),
-    //     .locked     (pll_locked),
-    //     .clk_in1    (clk_i)
-    // );
-    assign cpu_clk = clk_i;  
-    assign sys_clk = clk_i;
-    assign clk40M  = clk_i;
+    clk_pll u_clk_pll(
+        .cpu_clk    (cpu_clk),
+        .sys_clk    (sys_clk),
+        .vga_clk    (vga_clk),
+        .resetn     (~reset_i),
+        .locked     (pll_locked),
+        .clk_in1    (clk_i)
+    );
+    // assign cpu_clk = clk_i;  
+    // assign sys_clk = clk_i;
+    // assign vga_clk = clk_i;
     rst_sync u_rst_sys(
         .clk(sys_clk),
         .rst_n_in(~reset_i),
@@ -173,6 +180,11 @@ else begin: pll_clk
         .clk(cpu_clk),
         .rst_n_in(sys_resetn),
         .rst_n_out(cpu_resetn)
+    );
+    rst_sync u_rst_vga(
+        .clk(vga_clk),
+        .rst_n_in(sys_resetn),
+        .rst_n_out(vga_resetn)
     );
 end
 endgenerate
@@ -251,7 +263,7 @@ wire   [ 1:0] cpu_sync_bresp;
 wire          cpu_sync_bvalid;
 wire          cpu_sync_bready;
 
-wire   [ 3:0] ram_arid;
+wire   [ 4:0] ram_arid;
 wire   [31:0] ram_araddr;
 wire   [ 7:0] ram_arlen;
 wire   [ 2:0] ram_arsize;
@@ -261,13 +273,13 @@ wire   [ 3:0] ram_arcache;
 wire   [ 2:0] ram_arprot;
 wire          ram_arvalid;
 wire          ram_arready;
-wire   [ 3:0] ram_rid;
+wire   [ 4:0] ram_rid;
 wire   [31:0] ram_rdata;
 wire   [ 1:0] ram_rresp;
 wire          ram_rlast;
 wire          ram_rvalid;
 wire          ram_rready;
-wire   [ 3:0] ram_awid;
+wire   [ 4:0] ram_awid;
 wire   [31:0] ram_awaddr;
 wire   [ 7:0] ram_awlen;
 wire   [ 2:0] ram_awsize;
@@ -282,12 +294,12 @@ wire   [ 3:0] ram_wstrb;
 wire          ram_wlast;
 wire          ram_wvalid;
 wire          ram_wready;
-wire   [ 3:0] ram_bid;
+wire   [ 4:0] ram_bid;
 wire   [ 1:0] ram_bresp;
 wire          ram_bvalid;
 wire          ram_bready;
 
-wire   [ 3:0] axiOut_2_arid;
+wire   [ 4:0] axiOut_2_arid;
 wire   [31:0] axiOut_2_araddr;
 wire   [ 7:0] axiOut_2_arlen;
 wire   [ 2:0] axiOut_2_arsize;
@@ -297,13 +309,13 @@ wire   [ 3:0] axiOut_2_arcache;
 wire   [ 2:0] axiOut_2_arprot;
 wire          axiOut_2_arvalid;
 wire          axiOut_2_arready;
-wire   [ 3:0] axiOut_2_rid;
+wire   [ 4:0] axiOut_2_rid;
 wire   [31:0] axiOut_2_rdata;
 wire   [ 1:0] axiOut_2_rresp;
 wire          axiOut_2_rlast;
 wire          axiOut_2_rvalid;
 wire          axiOut_2_rready;
-wire   [ 3:0] axiOut_2_awid;
+wire   [ 4:0] axiOut_2_awid;
 wire   [31:0] axiOut_2_awaddr;
 wire   [ 7:0] axiOut_2_awlen;
 wire   [ 2:0] axiOut_2_awsize;
@@ -318,12 +330,12 @@ wire   [ 3:0] axiOut_2_wstrb;
 wire          axiOut_2_wlast;
 wire          axiOut_2_wvalid;
 wire          axiOut_2_wready;
-wire   [ 3:0] axiOut_2_bid;
+wire   [ 4:0] axiOut_2_bid;
 wire   [ 1:0] axiOut_2_bresp;
 wire          axiOut_2_bvalid;
 wire          axiOut_2_bready;
 
-wire   [ 3:0] uart_arid;
+wire   [ 4:0] uart_arid;
 wire   [31:0] uart_araddr;
 wire   [ 7:0] uart_arlen;
 wire   [ 2:0] uart_arsize;
@@ -333,13 +345,13 @@ wire   [ 3:0] uart_arcache;
 wire   [ 2:0] uart_arprot;
 wire          uart_arvalid;
 wire          uart_arready;
-wire   [ 3:0] uart_rid;
+wire   [ 4:0] uart_rid;
 wire   [31:0] uart_rdata;
 wire   [ 1:0] uart_rresp;
 wire          uart_rlast;
 wire          uart_rvalid;
 wire          uart_rready;
-wire   [ 3:0] uart_awid;
+wire   [ 4:0] uart_awid;
 wire   [31:0] uart_awaddr;
 wire   [ 7:0] uart_awlen;
 wire   [ 2:0] uart_awsize;
@@ -349,18 +361,18 @@ wire   [ 3:0] uart_awcache;
 wire   [ 2:0] uart_awprot;
 wire          uart_awvalid;
 wire          uart_awready;
-wire   [ 3:0] uart_wid;
+wire   [ 4:0] uart_wid;
 wire   [31:0] uart_wdata;
 wire   [ 3:0] uart_wstrb;
 wire          uart_wlast;
 wire          uart_wvalid;
 wire          uart_wready;
-wire   [ 3:0] uart_bid;
+wire   [ 4:0] uart_bid;
 wire   [ 1:0] uart_bresp;
 wire          uart_bvalid;
 wire          uart_bready;
 
-wire   [ 3:0] confreg_arid;
+wire   [ 4:0] confreg_arid;
 wire   [31:0] confreg_araddr;
 wire   [ 7:0] confreg_arlen;
 wire   [ 2:0] confreg_arsize;
@@ -370,13 +382,13 @@ wire   [ 3:0] confreg_arcache;
 wire   [ 2:0] confreg_arprot;
 wire          confreg_arvalid;
 wire          confreg_arready;
-wire   [ 3:0] confreg_rid;
+wire   [ 4:0] confreg_rid;
 wire   [31:0] confreg_rdata;
 wire   [ 1:0] confreg_rresp;
 wire          confreg_rlast;
 wire          confreg_rvalid;
 wire          confreg_rready;
-wire   [ 3:0] confreg_awid;
+wire   [ 4:0] confreg_awid;
 wire   [31:0] confreg_awaddr;
 wire   [ 7:0] confreg_awlen;
 wire   [ 2:0] confreg_awsize;
@@ -386,13 +398,13 @@ wire   [ 3:0] confreg_awcache;
 wire   [ 2:0] confreg_awprot;
 wire          confreg_awvalid;
 wire          confreg_awready;
-wire   [ 3:0] confreg_wid;
+wire   [ 4:0] confreg_wid;
 wire   [31:0] confreg_wdata;
 wire   [ 3:0] confreg_wstrb;
 wire          confreg_wlast;
 wire          confreg_wvalid;
 wire          confreg_wready;
-wire   [ 3:0] confreg_bid;
+wire   [ 4:0] confreg_bid;
 wire   [ 1:0] confreg_bresp;
 wire          confreg_bvalid;
 wire          confreg_bready;
@@ -585,7 +597,7 @@ Axi_CDC u_Axi_CDC(
     .axiOut_rlast   (cpu_sync_rlast   )
 );
 
-AxiCrossbar_1x4 u_AxiCrossbar_1x4(
+Axi4sysbus u_Axi4sysbus(
     .axiIn_awvalid    (cpu_sync_awvalid    ),
     .axiIn_awready    (cpu_sync_awready    ),
     .axiIn_awaddr     (cpu_sync_awaddr     ),
@@ -767,7 +779,17 @@ AxiCrossbar_1x4 u_AxiCrossbar_1x4(
     .axiOut_3_rlast   (confreg_rlast   ),
 
     .clk              (sys_clk              ),
-    .resetn           (sys_resetn           )
+    .resetn           (sys_resetn           ),
+    .io_vgarstn       (vga_resetn           ),
+    .vgaclk           (vga_clk              ),
+    .videoclk         (video_clk_o      ),  
+    .io_vga_vSync     (video_vsync_o    ), 
+    .io_vga_hSync     (video_hsync_o    ),  
+    .io_vga_colorEn   (video_de_o       ),
+    .io_vga_color_r   (video_red_o      ), 
+    .io_vga_color_g   (video_green_o    ),
+    .io_vga_color_b   (video_blue_o     )
+
 );
 
 axi_wrap_ram_sp_ext u_axi_wrap_ram_sp_ext(
@@ -949,24 +971,24 @@ confreg #(.SIMULATION(SIMULATION)) u_confreg(
 );
 
 // output declaration of module dvi_top
-wire [7:0] VGA_RGB;
-wire VGA_HS;
-wire VGA_VS;
-wire VGA_BLK;
-wire VGA_CLK;
+// wire [7:0] VGA_RGB;
+// wire VGA_HS;
+// wire VGA_VS;
+// wire VGA_BLK;
+// wire VGA_CLK;
 
-dvi_top #(
-    .DISP_WIDTH  	(800  ),
-    .DISP_HEIGHT 	(600  ))
-u_dvi_top(
-    .Clk     	(clk40M      ),
-    .Rst_n   	(sys_resetn    ),
-    .VGA_RGB 	({video_red_o,video_green_o,video_blue_o}  ),
-    .VGA_HS  	(video_hsync_o   ),
-    .VGA_VS  	(video_vsync_o   ),
-    .VGA_BLK 	(video_de_o  ),
-    .VGA_CLK 	(video_clk_o  )
-);
+// dvi_top #(
+//     .DISP_WIDTH  	(800  ),
+//     .DISP_HEIGHT 	(600  ))
+// u_dvi_top(
+//     .Clk     	(clk40M      ),
+//     .Rst_n   	(sys_resetn    ),
+//     .VGA_RGB 	({video_red_o,video_green_o,video_blue_o}  ),
+//     .VGA_HS  	(video_hsync_o   ),
+//     .VGA_VS  	(video_vsync_o   ),
+//     .VGA_BLK 	(video_de_o  ),
+//     .VGA_CLK 	(video_clk_o  )
+// );
 
 
 endmodule
