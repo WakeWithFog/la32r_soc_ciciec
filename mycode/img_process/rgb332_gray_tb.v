@@ -28,7 +28,7 @@ always #(`CLK_PERIOD/2) clk = ~clk;
 
 initial begin
     reset_n = 1'b0;
-    en = 1'b1;
+    en = 1'b0;
     r_ready = 1'b0;
     w_ready = 1'b0;
     src_data = 32'd0;
@@ -36,6 +36,7 @@ initial begin
     reset_n = 1'b1;
     #200;
 
+    en = 1'b1;
     #`CLK_PERIOD
     en = ~en;
     
@@ -49,8 +50,10 @@ end
 always @(posedge clk) begin
     if(reset_n) begin
         if(r_valid)begin
-            r_ready = 1'b1;
-            src_data = $random;
+            if(!r_ready)begin
+                r_ready = 1'b1;
+                src_data = $random;
+            end
         end
         if(r_done)
             r_ready = 1'b0;
@@ -87,7 +90,7 @@ generate
                 gray_r[2] <= 5'd0;
                 gray_r[3] <= 5'd0;
             end
-            else if(r_valid & r_ready) begin
+            else if(r_done) begin //如果是原来的版本应为 r_valid & r_ready
                 gray_r[0] <= sum[0];
                 gray_r[1] <= sum[1];
                 gray_r[2] <= sum[2];
@@ -127,7 +130,7 @@ generate
                 sum [2] <= 16'd0;
                 sum [3] <= 16'd0;
             end
-            else if(r_valid & r_ready) begin
+            else if(r_done) begin //如果是原来的版本应为 r_valid & r_ready
                 sum [0] <= red_x77 [0] + green_x150 [0]+ blue_x29 [0];
                 sum [1] <= red_x77 [1] + green_x150 [1]+ blue_x29 [1];
                 sum [2] <= red_x77 [2] + green_x150 [2]+ blue_x29 [2];

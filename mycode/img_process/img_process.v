@@ -33,9 +33,9 @@ module rgb332_gray #(
     output reg busy_n,    //低电平忙，高电平空闲，上升沿可视为结束信号
 
     //读
-    output r_valid,
-    input r_ready,
-    output reg r_done,
+    output reg r_valid, //为高表示需要读取数据
+    input r_ready,      //为高表示数据已经准备好
+    output r_done,      //为高表示数据已经接收
     output reg [16:0] src_index,
     input [31:0] src_data,
 
@@ -51,17 +51,16 @@ wire [2:0] red_3b_i [3:0];
 wire [2:0] green_3b_i [3:0];
 wire [1:0] blue_2b_i [3:0];
 
-assign r_valid = !busy_n & !r_done;
-assign r_enter = r_valid & r_ready;
+assign r_done = r_valid & r_ready;
 assign w_done = w_valid & w_ready;
 
 always @(posedge clk or negedge reset_n) begin
         if(!reset_n)
-            r_done <= 1'b0;
-        else if(r_enter)
-            r_done <= 1'b1;
-        else
-            r_done <= 1'b0;
+            r_valid <= 1'b0;
+        else if(r_done)
+            r_valid <= 1'b0;
+        else if(!busy_n)
+            r_valid <= 1'b1;
     end
 
 always@(posedge clk or negedge reset_n) begin
@@ -77,7 +76,7 @@ always @(posedge clk or negedge reset_n) begin
     if(!reset_n) begin
         src_index <= 'd0;
     end
-    else if(r_enter) begin
+    else if(r_done) begin
         src_index <= src_index + 1'd1;
     end
 end
@@ -86,7 +85,7 @@ always @(posedge clk or negedge reset_n) begin
     if(!reset_n) begin
         w_valid <= 1'd0;
     end
-    else if (r_enter & !w_done) begin
+    else if (r_done & !w_done) begin
         w_valid <= 1'd1;
     end
     else if (w_done)
@@ -126,7 +125,7 @@ generate
             gray_r[2] <= 5'd0;
             gray_r[3] <= 5'd0;
         end
-        else if(r_enter) begin
+        else if(r_done) begin
             gray_r[0] <= sum[0];
             gray_r[1] <= sum[1];
             gray_r[2] <= sum[2];
@@ -169,7 +168,7 @@ generate
             sum [2] <= 16'd0;
             sum [3] <= 16'd0;
         end
-        else if(r_enter) begin
+        else if(r_done) begin
             sum [0] <= red_x77 [0] + green_x150 [0]+ blue_x29 [0];
             sum [1] <= red_x77 [1] + green_x150 [1]+ blue_x29 [1];
             sum [2] <= red_x77 [2] + green_x150 [2]+ blue_x29 [2];
@@ -179,18 +178,6 @@ generate
     assign dst_data = {sum[3][10:3], sum[2][10:3], sum[1][10:3], sum[0][10:3]};
     //---------------------------------------------
     end
-
-    // else begin: PROC_NONE
-    // //---------------------------------------------
-    // assign gray_8b_o = 8'h00;
-    // always@(posedge clk or negedge reset_n) begin
-    //     if(!reset_n)
-    //         gray_valid <= 1'd0;
-    //     else
-    //         gray_valid <= rgb_valid;
-    // end
-    // //---------------------------------------------
-    // end
 endgenerate
 
 endmodule //rgb332_gray
