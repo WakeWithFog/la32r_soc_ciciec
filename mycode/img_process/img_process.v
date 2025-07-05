@@ -221,7 +221,7 @@ module median_filter
     input w_ready,
     output w_done,
     output reg [16:0] dst_index,
-    output reg [31:0] dst_data
+    output [31:0] dst_data
 );
     //line data
     wire [DATA_WIDTH-1:0] line0_data;
@@ -295,16 +295,16 @@ module median_filter
     assign regfull = (src_index==17'd160 - 1) & r_done;
 
     wire pixel_done;//像素处理完毕
-    assign pixel_done = (   data_in_valid_dly4                             & (cnt[1]==1'd0))| //前两个像素处理完毕
+    assign pixel_done = (   data_in_valid_dly3                             & (cnt[1]==1'd0))| //前两个像素处理完毕
                         ((  r_done              &   !(counter==8'd160-1))  & (cnt==2'd2)   )| //第三个像素（标号为2）需要读，读完处理完毕
-                        ((  (src_index=='d0)    &   data_in_valid_dly4)    & (cnt==2'd2)   )| //数据已经全部读完，第三个像素（标号为2）处理完即可
-                        ((  (counter==8'd160-1) &   data_in_valid_dly4)    & (cnt==2'd2)   ); //当前行最后四个像素不需要读，第三个像素（标号为2）处理完即可
+                        ((  (src_index=='d0)    &   data_in_valid_dly3)    & (cnt==2'd2)   )| //数据已经全部读完，第三个像素（标号为2）处理完即可
+                        ((  (counter==8'd160-1) &   data_in_valid_dly3)    & (cnt==2'd2)   ); //当前行最后四个像素不需要读，第三个像素（标号为2）处理完即可
 
     wire data_proc_start;//开始处理新的32位数据
     assign data_proc_start = (cnt==2'd3) & (regfull | w_done) & !w_alldone;
 
     wire r_req; // 需要新的数据
-    assign r_req = data_in_valid_dly4 & (cnt==2'd2);
+    assign r_req = data_in_valid_dly3 & (cnt==2'd2);
 
     reg r_shifter;//连续读以注满移位寄存器，电平信号，高电平说明开始连续读
     always@(posedge clk or negedge reset_n) begin
@@ -410,7 +410,14 @@ module median_filter
                         cnt==2'd3 ? line2_data32[7:0] :
                         8'd0;
 
-    reg start_3x3;//每像素传输开始时保持一个周期
+    // reg data_proc_start_dly1; //已经读入新的32位数据
+    // always @(posedge clk) begin
+    //     data_proc_start_dly1 <= data_proc_start;
+    // end
+
+    // wire start_3x3;//每像素传输开始时保持一个周期
+    // assign start_3x3 = data_proc_start_dly1 | pixel_done;
+    reg start_3x3;
     always @(posedge clk or negedge reset_n) begin
         if(!reset_n) begin
             start_3x3 <= 1'd0;
@@ -671,18 +678,21 @@ module median_filter
     always @(posedge clk or negedge reset_n) begin
         if (!reset_n)
             w_valid <= 1'd0;
-        else if((cnt==2'd3) & data_in_valid_dly4 & !w_done)
+        else if((cnt==2'd3) & data_in_valid_dly3 & !w_done)
             w_valid <= 1'd1;
         else if (w_done)
             w_valid <= 1'd0;
     end
 
-    always @(posedge clk or negedge reset_n) begin
-        if (!reset_n)
-            dst_data <= 32'd0;
-        else if(data_in_valid_dly4)
-            dst_data <= {data_out, dst_data[31:8]};
-    end
+    assign dst_data = reset_n ? 
+                                (data_in_valid_dly4?{data_out, dst_data[31:8]}:dst_data) : 
+                                32'd0;
+    // always @(posedge clk or negedge reset_n) begin
+    //     if (!reset_n)
+    //         dst_data <= 32'd0;
+    //     else if(data_in_valid_dly3)
+    //         dst_data <= {data_out, dst_data[31:8]};
+    // end
 
 endmodule
 
