@@ -68,10 +68,10 @@ wire [2:0] red_3b_i [3:0];
 wire [2:0] green_3b_i [3:0];
 wire [1:0] blue_2b_i [3:0];
 
-assign {red_3b_i[0], green_3b_i[0], blue_2b_i[0]} = src_data[7:0];
-assign {red_3b_i[1], green_3b_i[1], blue_2b_i[1]} = src_data[15:8];
-assign {red_3b_i[2], green_3b_i[2], blue_2b_i[2]} = src_data[23:16];
-assign {red_3b_i[3], green_3b_i[3], blue_2b_i[3]} = src_data[31:24];
+assign {blue_2b_i[0], green_3b_i[0], red_3b_i[0]} = src_data[7:0];
+assign {blue_2b_i[1], green_3b_i[1], red_3b_i[1]} = src_data[15:8];
+assign {blue_2b_i[2], green_3b_i[2], red_3b_i[2]} = src_data[23:16];
+assign {blue_2b_i[3], green_3b_i[3], red_3b_i[3]} = src_data[31:24];
 
 wire [4:0] sum [3:0];
 reg [4:0] gray_r [3:0];
