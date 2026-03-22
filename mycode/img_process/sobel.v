@@ -182,7 +182,7 @@ module sobel
     .clk           (clk           ),
     .reset_n       (reset_n     ),
     .shiftin       (line2_data32       ),
-    .shiftin_valid (r_done |(r_alldone&w_done) ),
+    .shiftin_valid (r_done |(r_alldone&data_in_valid_dly1&(cnt==2'd2)) ),
 
     .shiftout      (              ),
     .taps0x        (line0_data32    ),
